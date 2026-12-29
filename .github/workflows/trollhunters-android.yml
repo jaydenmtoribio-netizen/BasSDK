@@ -1,0 +1,64 @@
+name: Trollhunters Unity Android Addressables
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Assets/Trollhunters/**'
+      - 'Assets/SDK/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/trollhunters-android.yml'
+  pull_request:
+    paths:
+      - 'Assets/Trollhunters/**'
+      - 'Assets/SDK/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/trollhunters-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android-addressables:
+    name: Validate, generate visual prefabs, build Android Addressables
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with LFS assets
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Verify LFS files were materialized
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          checks = [*Path('Assets/Trollhunters/Models').glob('*.obj'), *Path('Assets/Trollhunters/textures').glob('*.png')]
+          pointers = [str(p) for p in checks if p.read_bytes().startswith(b'version https://git-lfs.github.com/spec/v1')]
+          if pointers:
+              raise SystemExit('LFS pointer files remain instead of assets:\n' + '\n'.join(pointers))
+          print(f'Checked {len(checks)} model/texture files; no LFS pointer files remain.')
+          PY
+
+      - name: Build with Unity 2021.3.38f1
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 2021.3.38f1
+          targetPlatform: Android
+          buildMethod: TrollhuntersCiAutomation.RunCi
+          customParameters: -batchmode -nographics
+          allowDirtyBuild: true
+
+      - name: Upload Android Addressables output
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trollhunters-android-addressables
+          path: Library/com.unity.addressables/aa/Android
+          if-no-files-found: error
+          retention-days: 14
