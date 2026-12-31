@@ -150,6 +150,10 @@ if (!saveSucceeded || savedPrefab == null)
             settings.activeProfileId,
             AddressablesLoadPathVariable,
             "{ThunderRoad.FileManager.aaModPath}/" + AddressablesOutputFolderName);
+        settings.OverridePlayerVersion = AddressablesOutputFolderName;
+        settings.ShaderBundleNaming = ShaderBundleNaming.Custom;
+        settings.ShaderBundleCustomNaming = AddressablesOutputFolderName;
+        settings.BuildRemoteCatalog = true;
 
         AddressableAssetGroup group = settings.FindGroup(AddressablesGroupName);
         if (group == null)
