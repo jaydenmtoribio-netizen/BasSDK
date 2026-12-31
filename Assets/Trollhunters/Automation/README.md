@@ -2,7 +2,7 @@
 
 Unity version: **2021.3.38f1** (from `ProjectSettings/ProjectVersion.txt`).
 
-The CI entry point is `TrollhuntersCiAutomation.RunCi`. It validates source OBJ geometry and the texture PNG, creates non-destructive visual-only starter prefabs in `Assets/Trollhunters/Automation/GeneratedPrefabs/`, and builds an Android Addressables catalog/bundle set. The CI artifact is `trollhunters-android-addressables`.
+The CI entry point is `TrollhuntersCiAutomation.RunCi`. It validates source OBJ geometry and the texture PNG, creates non-destructive visual-only starter prefabs in `Assets/Trollhunters/Automation/GeneratedPrefabs/`, and builds an Android Addressables catalog/bundle set using the SDK's `DefaultBuildPath` and `ModLoadPath` profile variables. Output is written to `BuildStaging/AddressableAssets/Android/Trollhunters`; the CI artifact is `trollhunters-android-addressables`.
 
 ## Required CI setup
 

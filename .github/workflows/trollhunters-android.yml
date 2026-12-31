@@ -59,6 +59,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: trollhunters-android-addressables
-          path: Library/com.unity.addressables/aa/Android
+          path: BuildStaging/AddressableAssets/Android/Trollhunters
           if-no-files-found: error
           retention-days: 14

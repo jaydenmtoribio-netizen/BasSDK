@@ -20,6 +20,9 @@ public static class TrollhuntersCiAutomation
     private const string Models = Root + "/Models";
     private const string Prefabs = Root + "/Automation/GeneratedPrefabs";
     private const string AddressablesGroupName = "TrollhuntersAndroid";
+    private const string AddressablesBuildPathVariable = "DefaultBuildPath";
+    private const string AddressablesLoadPathVariable = "ModLoadPath";
+    private const string AddressablesOutputFolderName = "Trollhunters";
 
     private static readonly string[] ModelNames =
     {
@@ -142,13 +145,25 @@ if (!saveSucceeded || savedPrefab == null)
         if (settings == null)
             throw new InvalidOperationException("Addressables settings are missing. Open Addressables Groups in Unity once to initialize project settings.");
 
+        ThunderRoad.AssetBundleBuilder.exportFolderName = AddressablesOutputFolderName;
+        settings.profileSettings.SetValue(
+            settings.activeProfileId,
+            AddressablesLoadPathVariable,
+            "{ThunderRoad.FileManager.aaModPath}/" + AddressablesOutputFolderName);
+
         AddressableAssetGroup group = settings.FindGroup(AddressablesGroupName);
         if (group == null)
             group = settings.CreateGroup(AddressablesGroupName, false, false, false, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
         BundledAssetGroupSchema schema = group.GetSchema<BundledAssetGroupSchema>();
         if (schema == null) schema = group.AddSchema<BundledAssetGroupSchema>();
-        schema.BuildPath.SetVariableByName(settings, "LocalBuildPath");
-        schema.LoadPath.SetVariableByName(settings, "LocalLoadPath");
+        if (!schema.BuildPath.SetVariableByName(settings, AddressablesBuildPathVariable))
+            throw new InvalidOperationException("Addressables profile is missing build path variable: " + AddressablesBuildPathVariable);
+        if (!schema.LoadPath.SetVariableByName(settings, AddressablesLoadPathVariable))
+            throw new InvalidOperationException("Addressables profile is missing load path variable: " + AddressablesLoadPathVariable);
+        string buildPath = schema.BuildPath.GetValue(settings);
+        string loadPath = schema.LoadPath.GetValue(settings);
+        if (string.IsNullOrWhiteSpace(buildPath) || string.IsNullOrWhiteSpace(loadPath))
+            throw new InvalidOperationException("Android Addressables build or load path resolved to an empty value.");
         schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
 
         foreach (string modelName in ModelNames)
@@ -167,7 +182,7 @@ if (!saveSucceeded || savedPrefab == null)
         AddressableAssetSettings.BuildPlayerContent(out result);
         if (result == null || !string.IsNullOrEmpty(result.Error))
             throw new InvalidOperationException("Android Addressables build failed: " + (result == null ? "No build result returned" : result.Error));
-        Debug.Log("Android Addressables build succeeded. Default output is Library/com.unity.addressables/aa/Android; CI uploads that directory.");
+        Debug.Log("Android Addressables build succeeded. Build path: " + buildPath + "; load path: " + loadPath);
     }
 
     private static void EnsureFolder(string path)
